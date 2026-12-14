@@ -3133,6 +3133,19 @@ app.use(express.json());
    Постоянный редирект, чтобы старые ссылки и Google не сломались. */
 app.get("/", (_req, res) => res.redirect(301, "https://uspot.by/home"));
 
+/* Этот домен — сервер API, а не сайт, и в поиске ему делать нечего.
+   Google этого сам не знает: он выудил строку адреса из кода мини-аппа
+   на uspot.by, сходил сюда GET-запросом, получил 404 и прислал письмо
+   «страницы не индексируются». Запрещаем обход целиком — писем больше
+   не будет, а в индекс отсюда ничего и не просилось.
+
+   Картинку превью для ссылок uspot.by/m/<слаг> отдаёт этот же домен.
+   Мессенджеры robots.txt не спрашивают, поэтому в переписке превью
+   как было, так и останется; Google её брать перестанет — для страниц,
+   которые скриптом уводят в Telegram, это ничего не меняет. */
+app.get("/robots.txt", (_req, res) =>
+  res.type("text/plain").send("User-agent: *\nDisallow: /\n"));
+
 // Serve moderation dashboard from this repo so it's always reachable
 app.get("/moderation", (_req, res) => {
   res.sendFile(path.join(__dirname, "uspot-moderation.html"));
